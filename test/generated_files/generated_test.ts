@@ -11,6 +11,8 @@ export function bitLen(n: number) {
     return n.toString(2).length;
 }
 
+export type Maybe<X> = X | null;
+
 // tmpa$_ a:# b:# = Simple;
 
 export interface Simple {
@@ -104,21 +106,6 @@ export interface SharpConstructor {
     readonly kind: 'SharpConstructor';
     readonly y: FixedIntParam;
     readonly c: number;
-}
-
-// nothing$0 {TheType:Type} = Maybe TheType;
-
-// just$1 {TheType:Type} value:TheType = Maybe TheType;
-
-export type Maybe<TheType> = Maybe_nothing<TheType> | Maybe_just<TheType>;
-
-export interface Maybe_nothing<TheType> {
-    readonly kind: 'Maybe_nothing';
-}
-
-export interface Maybe_just<TheType> {
-    readonly kind: 'Maybe_just';
-    readonly value: TheType;
 }
 
 // thejust$_ x:(Maybe SharpConstructor) = TypedParam;
@@ -895,6 +882,28 @@ export interface InsideCellUser {
     readonly inside_cell: InsideCell<ShardState>;
 }
 
+export function loadMaybe<X>(slice: Slice, loadX: (slice: Slice) => X): Maybe<X> {
+    if (slice.loadBoolean()) {
+        return loadX(slice)
+
+    }
+    return null
+
+}
+
+export function storeMaybe<X>(maybe: Maybe<X>, storeX: (x: X) => (builder: Builder) => void): (builder: Builder) => void {
+    return ((builder: Builder) => {
+        if ((maybe == null)) {
+            builder.storeBit(false);
+            return undefined
+
+        }
+        builder.storeBit(true);
+        storeX(maybe)(builder);
+    })
+
+}
+
 // tmpa$_ a:# b:# = Simple;
 
 export function loadSimple(slice: Slice): Simple {
@@ -1142,47 +1151,6 @@ export function storeSharpConstructor(sharpConstructor: SharpConstructor): (buil
         builder.storeUint(sharpConstructor.c, 32);
     })
 
-}
-
-// nothing$0 {TheType:Type} = Maybe TheType;
-
-// just$1 {TheType:Type} value:TheType = Maybe TheType;
-
-export function loadMaybe<TheType>(slice: Slice, loadTheType: (slice: Slice) => TheType): Maybe<TheType> {
-    if (((slice.remainingBits >= 1) && (slice.preloadUint(1) == 0b0))) {
-        slice.loadUint(1);
-        return {
-            kind: 'Maybe_nothing',
-        }
-
-    }
-    if (((slice.remainingBits >= 1) && (slice.preloadUint(1) == 0b1))) {
-        slice.loadUint(1);
-        let value: TheType = loadTheType(slice);
-        return {
-            kind: 'Maybe_just',
-            value: value,
-        }
-
-    }
-    throw new Error('Expected one of "Maybe_nothing", "Maybe_just" in loading "Maybe", but data does not satisfy any constructor');
-}
-
-export function storeMaybe<TheType>(maybe: Maybe<TheType>, storeTheType: (theType: TheType) => (builder: Builder) => void): (builder: Builder) => void {
-    if ((maybe.kind == 'Maybe_nothing')) {
-        return ((builder: Builder) => {
-            builder.storeUint(0b0, 1);
-        })
-
-    }
-    if ((maybe.kind == 'Maybe_just')) {
-        return ((builder: Builder) => {
-            builder.storeUint(0b1, 1);
-            storeTheType(maybe.value)(builder);
-        })
-
-    }
-    throw new Error('Expected one of "Maybe_nothing", "Maybe_just" in loading "Maybe", but data does not satisfy any constructor');
 }
 
 // thejust$_ x:(Maybe SharpConstructor) = TypedParam;

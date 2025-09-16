@@ -75,11 +75,14 @@ import {
   tIfStatement,
   tImportDeclaration,
   tMemberExpression,
+  tArrowFunctionExpression,
+  tBinaryExpression,
   tObjectExpression,
   tObjectProperty,
   tReturnStatement,
   tStringLiteral,
   tStructDeclaration,
+  tArrowFunctionType,
   tTernaryExpression,
   tTypeParametersExpression,
   tTypeWithParameters,
@@ -224,6 +227,7 @@ export class TypescriptGenerator implements CodeGenerator {
   jsCodeConstructorDeclarations: GenDeclaration[] = [];
   jsCodeFunctionsDeclarations: GenDeclaration[] = [];
   tlbCode: TLBCode;
+  private builtinsAdded: boolean = false;
 
   constructor(tlbCode: TLBCode) {
     this.tlbCode = tlbCode;
@@ -238,6 +242,13 @@ export class TypescriptGenerator implements CodeGenerator {
     this.jsCodeDeclarations.push(bitlenFunctionDecl());
   }
   addTlbType(tlbType: TLBType): void {
+    this.addBuiltinsOnce();
+
+    // Skip generating TLB-provided definitions for built-in types
+    if (tlbType.name === 'Maybe' || tlbType.name === 'Bool') {
+      return;
+    }
+
     let typeName = findNotReservedName(
       firstLower(tlbType.name),
       "0"
@@ -385,6 +396,99 @@ export class TypescriptGenerator implements CodeGenerator {
 
     this.jsCodeFunctionsDeclarations.push(loadFunction);
     this.jsCodeFunctionsDeclarations.push(storeFunction);
+  }
+
+  private addBuiltinsOnce() {
+    if (this.builtinsAdded) {
+      return;
+    }
+    this.builtinsAdded = true;
+    this.addBuiltinMaybe();
+  }
+
+  private addBuiltinMaybe() {
+    // export type Maybe<X> = X | null;
+    const maybeTypeParams = tTypeParametersExpression([id('X')]);
+    const maybeTypeName = tTypeWithParameters(id('Maybe'), maybeTypeParams);
+    this.jsCodeConstructorDeclarations.push(
+      tUnionTypeDeclaration(
+        maybeTypeName,
+        tUnionTypeExpression([id('X'), id('null')])
+      )
+    );
+
+    // export function loadMaybe<X>(slice: Slice, loadX: (slice: Slice) => X): Maybe<X> { if (slice.loadBoolean()) { return loadX(slice) } else { return null } }
+    const loadMaybeDecl = tFunctionDeclaration(
+      id('loadMaybe'),
+      maybeTypeParams,
+      maybeTypeName,
+      [
+        tTypedIdentifier(id('slice'), id('Slice')),
+        tTypedIdentifier(
+          id('loadX'),
+          tArrowFunctionType(typedSlice(), id('X'))
+        ),
+      ],
+      [
+        tIfStatement(
+          tFunctionCall(tMemberExpression(id('slice'), id('loadBoolean')), []),
+          [tReturnStatement(tFunctionCall(id('loadX'), [id('slice')]))]
+        ),
+        tReturnStatement(id('null')),
+      ]
+    );
+    this.jsCodeFunctionsDeclarations.push(loadMaybeDecl);
+
+    // export function storeMaybe<X>(maybe: Maybe<X>, storeX: (x: X) => (builder: Builder) => void): (builder: Builder) => void { return (builder) => { if (maybe == null) { builder.storeBit(false) } else { builder.storeBit(true); storeX(maybe)(builder); } } }
+    const storeMaybeDecl = tFunctionDeclaration(
+      id('storeMaybe'),
+      maybeTypeParams,
+      id('(builder: Builder) => void'),
+      [
+        tTypedIdentifier(id('maybe'), maybeTypeName),
+        tTypedIdentifier(
+          id('storeX'),
+          tArrowFunctionType(
+            [tTypedIdentifier(id('x'), id('X'))],
+            tArrowFunctionType([tTypedIdentifier(id('builder'), id('Builder'))], id('void'))
+          )
+        ),
+      ],
+      [
+        tReturnStatement(
+          tArrowFunctionExpression(
+            [tTypedIdentifier(id('builder'), id('Builder'))],
+            [
+              tIfStatement(
+                tBinaryExpression(id('maybe'), '==', id('null')),
+                [
+                  tExpressionStatement(
+                    tFunctionCall(
+                      tMemberExpression(id('builder'), id('storeBit')),
+                      [id('false')]
+                    )
+                  ),
+                  tReturnStatement(id('undefined')),
+                ]
+              ),
+              tExpressionStatement(
+                tFunctionCall(
+                  tMemberExpression(id('builder'), id('storeBit')),
+                  [id('true')]
+                )
+              ),
+              tExpressionStatement(
+                tFunctionCall(
+                  tFunctionCall(id('storeX'), [id('maybe')]),
+                  [id('builder')]
+                )
+              ),
+            ]
+          )
+        ),
+      ]
+    );
+    this.jsCodeFunctionsDeclarations.push(storeMaybeDecl);
   }
 
   private addFunctionParameters(

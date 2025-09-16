@@ -146,9 +146,9 @@ describe('Generating tlb code', () => {
         checkSameOnStoreLoad(tcTrue, loadTwoConstructors, storeTwoConstructors)
         let typedConstructor: TypedField = { 'kind': 'TypedField', c: 5, y: { 'kind': 'FixedIntParam', y: 10 } }
         checkSameOnStoreLoad(typedConstructor, loadTypedField, storeTypedField);
-        let typedParamValue: TypedParam = { 'kind': 'TypedParam', x: { 'kind': 'Maybe_just', value: { 'kind': 'SharpConstructor', c: 5, y: { 'kind': 'FixedIntParam', y: 6 } } } }
+        let typedParamValue: TypedParam = { 'kind': 'TypedParam', x: { 'kind': 'SharpConstructor', c: 5, y: { 'kind': 'FixedIntParam', y: 6 } } }
         checkSameOnStoreLoad(typedParamValue, loadTypedParam, storeTypedParam);
-        let typedParamNothing: TypedParam = { 'kind': 'TypedParam', x: { 'kind': 'Maybe_nothing' } }
+        let typedParamNothing: TypedParam = { 'kind': 'TypedParam', x: null }
         checkSameOnStoreLoad(typedParamNothing, loadTypedParam, storeTypedParam);
         let bitlenArgUser: BitLenArgUser = { 'kind': 'BitLenArgUser', t: { 'kind': 'BitLenArg', x: 4, value: BigInt(10) } }
         checkSameOnStoreLoad(bitlenArgUser, loadBitLenArgUser, storeBitLenArgUser);
@@ -233,8 +233,8 @@ describe('Generating tlb code', () => {
         checkSameOnStoreLoad(hashmapVUIUser, loadHashmapVUIUser, storeHashmapVUIUser);
 
         let tpcDict: Dictionary<bigint, TypedParam> = Dictionary.empty()
-        tpcDict.set(BigInt(5), {kind: 'TypedParam', x: {kind: 'Maybe_just', value: {kind: 'SharpConstructor', c: 3, y: {kind: 'FixedIntParam', y: 4}}}})
-        tpcDict.set(BigInt(3), {kind: 'TypedParam', x: {kind: 'Maybe_just', value: {kind: 'SharpConstructor', c: 9, y: {kind: 'FixedIntParam', y: 8}}}})
+        tpcDict.set(BigInt(5), {kind: 'TypedParam', x: {kind: 'SharpConstructor', c: 3, y: {kind: 'FixedIntParam', y: 4}}})
+        tpcDict.set(BigInt(3), {kind: 'TypedParam', x: {kind: 'SharpConstructor', c: 9, y: {kind: 'FixedIntParam', y: 8}}})
         let hashmapTPCell: HashmapTPCell = { kind: 'HashmapTPCell', x: tpcDict}
         checkSameOnStoreLoad(hashmapTPCell, loadHashmapTPCell, storeHashmapTPCell);
 
@@ -267,18 +267,18 @@ describe('Generating tlb code', () => {
         checkSameOnStoreLoad(manyComb, loadManyComb, storeManyComb);
         let manyCombIncorrect: ManyComb = { kind: 'ManyComb', y: { kind: 'OneComb', t: 5, x: { kind: 'OneComb', t: 8, x: { kind: 'OneComb', t: 7, x: 8 } } } };
         checkThrowOnStoreLoad(manyCombIncorrect, loadManyComb, storeManyComb);
-        let combArgCellRefUser: CombArgCellRefUser = { kind: 'CombArgCellRefUser', x: { kind: 'CombArgCellRef', body: { 'kind': 'Either_right', value: 3 }, info: 4, other: { kind: 'Either_right', value: { kind: 'OneComb', t: 5, x: 5 } }, init: { kind: 'Maybe_just', value: { kind: 'Either_right', value: 4 } } } }
+        let combArgCellRefUser: CombArgCellRefUser = { kind: 'CombArgCellRefUser', x: { kind: 'CombArgCellRef', body: { 'kind': 'Either_right', value: 3 }, info: 4, other: { kind: 'Either_right', value: { kind: 'OneComb', t: 5, x: 5 } }, init: { kind: 'Either_right', value: 4 } } }
         checkSameOnStoreLoad(combArgCellRefUser, loadCombArgCellRefUser, storeCombArgCellRefUser);
         let mathExprAsCombArg: MathExprAsCombArg = { kind: 'MathExprAsCombArg', n: 8, ref: { kind: 'BitLenArg', x: 10, value: BigInt(1000) } }
         checkSameOnStoreLoad(mathExprAsCombArg, (slice: Slice) => { return loadMathExprAsCombArg(slice, mathExprAsCombArg.n + 2) }, storeMathExprAsCombArg);
 
         let refCombinatorAny: RefCombinatorAny = {
             kind: 'RefCombinatorAny',
-            msg: { kind: 'Maybe_just', value: beginCell().storeUint(676, 10).endCell() }
+            msg: beginCell().storeUint(676, 10).endCell()
         }
         checkSameOnStoreLoad(refCombinatorAny, loadRefCombinatorAny, storeRefCombinatorAny);
 
-        let msgEnvelope: RefCombinatorInRef = { kind: 'RefCombinatorInRef', msg: { kind: 'RefCombinatorInRefHelper', t: 3, y: { kind: 'Maybe_just', value: beginCell().storeUint(3, 32).endCell() } } }
+        let msgEnvelope: RefCombinatorInRef = { kind: 'RefCombinatorInRef', msg: { kind: 'RefCombinatorInRefHelper', t: 3, y: beginCell().storeUint(3, 32).endCell() } }
         checkSameOnStoreLoad(msgEnvelope, loadRefCombinatorInRef, storeRefCombinatorInRef);
     });
 
