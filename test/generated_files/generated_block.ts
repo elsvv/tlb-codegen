@@ -11,6 +11,8 @@ export function bitLen(n: number) {
     return n.toString(2).length;
 }
 
+export type Maybe<X> = X | null;
+
 // unit$_ = Unit;
 
 export interface Unit {
@@ -33,21 +35,6 @@ export interface BoolFalse {
 
 export interface BoolTrue {
     readonly kind: 'BoolTrue';
-}
-
-// nothing$0 {X:Type} = Maybe X;
-
-// just$1 {X:Type} value:X = Maybe X;
-
-export type Maybe<X> = Maybe_nothing<X> | Maybe_just<X>;
-
-export interface Maybe_nothing<X> {
-    readonly kind: 'Maybe_nothing';
-}
-
-export interface Maybe_just<X> {
-    readonly kind: 'Maybe_just';
-    readonly value: X;
 }
 
 // left$0 {X:Type} {Y:Type} value:X = Either X Y;
@@ -398,7 +385,7 @@ export interface CommonMsgInfo_int_msg_info {
     readonly value: CurrencyCollection;
     readonly ihr_fee: bigint;
     readonly fwd_fee: bigint;
-    readonly created_lt: number;
+    readonly created_lt: bigint;
     readonly created_at: number;
 }
 
@@ -413,7 +400,7 @@ export interface CommonMsgInfo_ext_out_msg_info {
     readonly kind: 'CommonMsgInfo_ext_out_msg_info';
     readonly src: Address;
     readonly dest: ExternalAddress | null;
-    readonly created_lt: number;
+    readonly created_lt: bigint;
     readonly created_at: number;
 }
 
@@ -441,7 +428,7 @@ export interface CommonMsgInfoRelaxed_int_msg_info {
     readonly value: CurrencyCollection;
     readonly ihr_fee: bigint;
     readonly fwd_fee: bigint;
-    readonly created_lt: number;
+    readonly created_lt: bigint;
     readonly created_at: number;
 }
 
@@ -449,7 +436,7 @@ export interface CommonMsgInfoRelaxed_ext_out_msg_info {
     readonly kind: 'CommonMsgInfoRelaxed_ext_out_msg_info';
     readonly src: Address | ExternalAddress | null;
     readonly dest: ExternalAddress | null;
-    readonly created_lt: number;
+    readonly created_lt: bigint;
     readonly created_at: number;
 }
 
@@ -557,13 +544,13 @@ export interface IntermediateAddress_interm_addr_regular {
 export interface IntermediateAddress_interm_addr_simple {
     readonly kind: 'IntermediateAddress_interm_addr_simple';
     readonly workchain_id: number;
-    readonly addr_pfx: number;
+    readonly addr_pfx: bigint;
 }
 
 export interface IntermediateAddress_interm_addr_ext {
     readonly kind: 'IntermediateAddress_interm_addr_ext';
     readonly workchain_id: number;
-    readonly addr_pfx: number;
+    readonly addr_pfx: bigint;
 }
 
 /*
@@ -655,14 +642,14 @@ export interface InMsg_msg_import_tr {
 export interface InMsg_msg_discard_fin {
     readonly kind: 'InMsg_msg_discard_fin';
     readonly in_msg: MsgEnvelope;
-    readonly transaction_id: number;
+    readonly transaction_id: bigint;
     readonly fwd_fee: bigint;
 }
 
 export interface InMsg_msg_discard_tr {
     readonly kind: 'InMsg_msg_discard_tr';
     readonly in_msg: MsgEnvelope;
-    readonly transaction_id: number;
+    readonly transaction_id: bigint;
     readonly fwd_fee: bigint;
     readonly proof_delivered: Cell;
 }
@@ -756,15 +743,15 @@ export interface OutMsg_msg_export_tr {
 export interface OutMsg_msg_export_deq {
     readonly kind: 'OutMsg_msg_export_deq';
     readonly out_msg: MsgEnvelope;
-    readonly import_block_lt: number;
+    readonly import_block_lt: bigint;
 }
 
 export interface OutMsg_msg_export_deq_short {
     readonly kind: 'OutMsg_msg_export_deq_short';
     readonly msg_env_hash: BitString;
     readonly next_workchain: number;
-    readonly next_addr_pfx: number;
-    readonly import_block_lt: number;
+    readonly next_addr_pfx: bigint;
+    readonly import_block_lt: bigint;
 }
 
 export interface OutMsg_msg_export_tr_req {
@@ -783,7 +770,7 @@ export interface OutMsg_msg_export_deq_imm {
 
 export interface EnqueuedMsg {
     readonly kind: 'EnqueuedMsg';
-    readonly enqueued_lt: number;
+    readonly enqueued_lt: bigint;
     readonly out_msg: MsgEnvelope;
 }
 
@@ -798,14 +785,14 @@ export interface OutMsgDescr {
 
 export interface OutMsgQueue {
     readonly kind: 'OutMsgQueue';
-    readonly anon0: Dictionary<bigint, {value: EnqueuedMsg, extra: number}>;
+    readonly anon0: Dictionary<bigint, {value: EnqueuedMsg, extra: bigint}>;
 }
 
 // processed_upto$_ last_msg_lt:uint64 last_msg_hash:bits256 = ProcessedUpto;
 
 export interface ProcessedUpto {
     readonly kind: 'ProcessedUpto';
-    readonly last_msg_lt: number;
+    readonly last_msg_lt: bigint;
     readonly last_msg_hash: BitString;
 }
 
@@ -820,7 +807,7 @@ export interface ProcessedInfo {
 
 export interface IhrPendingSince {
     readonly kind: 'IhrPendingSince';
-    readonly import_lt: number;
+    readonly import_lt: bigint;
 }
 
 // _ (HashmapE 320 IhrPendingSince) = IhrPendingInfo;
@@ -905,7 +892,7 @@ account_storage$_ last_trans_lt:uint64
 
 export interface AccountStorage {
     readonly kind: 'AccountStorage';
-    readonly last_trans_lt: number;
+    readonly last_trans_lt: bigint;
     readonly balance: CurrencyCollection;
     readonly state: AccountState;
 }
@@ -967,7 +954,7 @@ export interface ShardAccount {
     readonly kind: 'ShardAccount';
     readonly account: Account;
     readonly last_trans_hash: BitString;
-    readonly last_trans_lt: number;
+    readonly last_trans_lt: bigint;
 }
 
 // depth_balance$_ split_depth:(#<= 30) balance:CurrencyCollection = DepthBalanceInfo;
@@ -998,9 +985,9 @@ transaction$0111 account_addr:bits256 lt:uint64
 export interface Transaction {
     readonly kind: 'Transaction';
     readonly account_addr: BitString;
-    readonly lt: number;
+    readonly lt: bigint;
     readonly prev_trans_hash: BitString;
-    readonly prev_trans_lt: number;
+    readonly prev_trans_lt: bigint;
     readonly now: number;
     readonly outmsg_cnt: number;
     readonly orig_status: AccountStatus;
@@ -1378,8 +1365,8 @@ export interface SmartContractInfo {
     readonly actions: number;
     readonly msgs_sent: number;
     readonly unixtime: number;
-    readonly block_lt: number;
-    readonly trans_lt: number;
+    readonly block_lt: bigint;
+    readonly trans_lt: bigint;
     readonly rand_seed: BitString;
     readonly balance_remaining: CurrencyCollection;
     readonly myself: Address;
@@ -1481,7 +1468,7 @@ export interface ShardIdent {
     readonly kind: 'ShardIdent';
     readonly shard_pfx_bits: number;
     readonly workchain_id: number;
-    readonly shard_prefix: number;
+    readonly shard_prefix: bigint;
 }
 
 /*
@@ -1492,7 +1479,7 @@ ext_blk_ref$_ end_lt:uint64
 
 export interface ExtBlkRef {
     readonly kind: 'ExtBlkRef';
-    readonly end_lt: number;
+    readonly end_lt: bigint;
     readonly seq_no: number;
     readonly root_hash: BitString;
     readonly file_hash: BitString;
@@ -1543,13 +1530,13 @@ export interface ShardStateUnsplit {
     readonly seq_no: number;
     readonly vert_seq_no: number;
     readonly gen_utime: number;
-    readonly gen_lt: number;
+    readonly gen_lt: bigint;
     readonly min_ref_mc_seqno: number;
     readonly out_msg_queue_info: OutMsgQueueInfo;
     readonly before_split: number;
     readonly accounts: ShardAccounts;
-    readonly overload_history: number;
-    readonly underload_history: number;
+    readonly overload_history: bigint;
+    readonly underload_history: bigint;
     readonly total_balance: CurrencyCollection;
     readonly total_validator_fees: CurrencyCollection;
     readonly libraries: Dictionary<bigint, LibDescr>;
@@ -1625,8 +1612,8 @@ export interface BlockInfo {
     readonly vert_seq_no: number;
     readonly shard: ShardIdent;
     readonly gen_utime: number;
-    readonly start_lt: number;
-    readonly end_lt: number;
+    readonly start_lt: bigint;
+    readonly end_lt: bigint;
     readonly gen_validator_list_hash_short: number;
     readonly gen_catchain_seqno: number;
     readonly min_ref_mc_seqno: number;
@@ -1825,8 +1812,8 @@ export interface ShardDescr_shard_descr {
     readonly kind: 'ShardDescr_shard_descr';
     readonly seq_no: number;
     readonly reg_mc_seqno: number;
-    readonly start_lt: number;
-    readonly end_lt: number;
+    readonly start_lt: bigint;
+    readonly end_lt: bigint;
     readonly root_hash: BitString;
     readonly file_hash: BitString;
     readonly before_split: boolean;
@@ -1836,7 +1823,7 @@ export interface ShardDescr_shard_descr {
     readonly nx_cc_updated: boolean;
     readonly flags: number;
     readonly next_catchain_seqno: number;
-    readonly next_validator_shard: number;
+    readonly next_validator_shard: bigint;
     readonly min_ref_mc_seqno: number;
     readonly gen_utime: number;
     readonly split_merge_at: FutureSplitMerge;
@@ -1848,8 +1835,8 @@ export interface ShardDescr_shard_descr_new {
     readonly kind: 'ShardDescr_shard_descr_new';
     readonly seq_no: number;
     readonly reg_mc_seqno: number;
-    readonly start_lt: number;
-    readonly end_lt: number;
+    readonly start_lt: bigint;
+    readonly end_lt: bigint;
     readonly root_hash: BitString;
     readonly file_hash: BitString;
     readonly before_split: boolean;
@@ -1859,7 +1846,7 @@ export interface ShardDescr_shard_descr_new {
     readonly nx_cc_updated: boolean;
     readonly flags: number;
     readonly next_catchain_seqno: number;
-    readonly next_validator_shard: number;
+    readonly next_validator_shard: bigint;
     readonly min_ref_mc_seqno: number;
     readonly gen_utime: number;
     readonly split_merge_at: FutureSplitMerge;
@@ -1955,7 +1942,7 @@ export interface ValidatorBaseInfo {
 export interface KeyMaxLt {
     readonly kind: 'KeyMaxLt';
     readonly key: boolean;
-    readonly max_end_lt: number;
+    readonly max_end_lt: bigint;
 }
 
 // _ key:Bool blk_ref:ExtBlkRef = KeyExtBlkRef;
@@ -1978,9 +1965,9 @@ export interface OldMcBlocksInfo {
 export interface Counters {
     readonly kind: 'Counters';
     readonly last_updated: number;
-    readonly total: number;
-    readonly cnt2048: number;
-    readonly cnt65536: number;
+    readonly total: bigint;
+    readonly cnt2048: bigint;
+    readonly cnt65536: bigint;
 }
 
 // creator_info#4 mc_blocks:Counters shard_blocks:Counters = CreatorStats;
@@ -2136,13 +2123,13 @@ export type ValidatorDescr = ValidatorDescr_validator | ValidatorDescr_validator
 export interface ValidatorDescr_validator {
     readonly kind: 'ValidatorDescr_validator';
     readonly public_key: SigPubKey;
-    readonly weight: number;
+    readonly weight: bigint;
 }
 
 export interface ValidatorDescr_validator_addr {
     readonly kind: 'ValidatorDescr_validator_addr';
     readonly public_key: SigPubKey;
-    readonly weight: number;
+    readonly weight: bigint;
     readonly adnl_addr: BitString;
 }
 
@@ -2175,7 +2162,7 @@ export interface ValidatorSet_validators_ext {
     readonly utime_until: number;
     readonly total: number;
     readonly main: number;
-    readonly total_weight: number;
+    readonly total_weight: bigint;
     readonly list: Dictionary<number, ValidatorDescr>;
 }
 
@@ -2533,7 +2520,7 @@ export interface BurningConfig {
 export interface GlobalVersion {
     readonly kind: 'GlobalVersion';
     readonly version: number;
-    readonly capabilities: number;
+    readonly capabilities: bigint;
 }
 
 // cfg_vote_cfg#36 min_tot_rounds:uint8 max_tot_rounds:uint8 min_wins:uint8 max_losses:uint8 min_store_sec:uint32 max_store_sec:uint32 bit_price:uint32 cell_price:uint32 = ConfigProposalSetup;
@@ -2582,7 +2569,7 @@ export interface ConfigProposalStatus {
     readonly proposal: ConfigProposal;
     readonly is_critical: boolean;
     readonly voters: Dictionary<number, True>;
-    readonly remaining_weight: number;
+    readonly remaining_weight: bigint;
     readonly validator_set_id: bigint;
     readonly rounds_remaining: number;
     readonly wins: number;
@@ -2604,7 +2591,7 @@ export type WorkchainFormat = WorkchainFormat_wfmt_basic | WorkchainFormat_wfmt_
 export interface WorkchainFormat_wfmt_basic {
     readonly kind: 'WorkchainFormat_wfmt_basic';
     readonly vm_version: number;
-    readonly vm_mode: number;
+    readonly vm_mode: bigint;
 }
 
 export interface WorkchainFormat_wfmt_ext {
@@ -2712,10 +2699,10 @@ _#cc utime_since:uint32 bit_price_ps:uint64 cell_price_ps:uint64
 export interface StoragePrices {
     readonly kind: 'StoragePrices';
     readonly utime_since: number;
-    readonly bit_price_ps: number;
-    readonly _cell_price_ps: number;
-    readonly mc_bit_price_ps: number;
-    readonly mc_cell_price_ps: number;
+    readonly bit_price_ps: bigint;
+    readonly _cell_price_ps: bigint;
+    readonly mc_bit_price_ps: bigint;
+    readonly mc_cell_price_ps: bigint;
 }
 
 /*
@@ -2739,29 +2726,29 @@ export type GasLimitsPrices = GasLimitsPrices_gas_prices | GasLimitsPrices_gas_p
 
 export interface GasLimitsPrices_gas_prices {
     readonly kind: 'GasLimitsPrices_gas_prices';
-    readonly gas_price: number;
-    readonly gas_limit: number;
-    readonly gas_credit: number;
-    readonly block_gas_limit: number;
-    readonly freeze_due_limit: number;
-    readonly delete_due_limit: number;
+    readonly gas_price: bigint;
+    readonly gas_limit: bigint;
+    readonly gas_credit: bigint;
+    readonly block_gas_limit: bigint;
+    readonly freeze_due_limit: bigint;
+    readonly delete_due_limit: bigint;
 }
 
 export interface GasLimitsPrices_gas_prices_ext {
     readonly kind: 'GasLimitsPrices_gas_prices_ext';
-    readonly gas_price: number;
-    readonly gas_limit: number;
-    readonly special_gas_limit: number;
-    readonly gas_credit: number;
-    readonly block_gas_limit: number;
-    readonly freeze_due_limit: number;
-    readonly delete_due_limit: number;
+    readonly gas_price: bigint;
+    readonly gas_limit: bigint;
+    readonly special_gas_limit: bigint;
+    readonly gas_credit: bigint;
+    readonly block_gas_limit: bigint;
+    readonly freeze_due_limit: bigint;
+    readonly delete_due_limit: bigint;
 }
 
 export interface GasLimitsPrices_gas_flat_pfx {
     readonly kind: 'GasLimitsPrices_gas_flat_pfx';
-    readonly flat_gas_limit: number;
-    readonly flat_gas_price: number;
+    readonly flat_gas_limit: bigint;
+    readonly flat_gas_price: bigint;
     readonly other: GasLimitsPrices;
 }
 
@@ -2796,9 +2783,9 @@ msg_forward_prices#ea lump_price:uint64 bit_price:uint64 cell_price:uint64
 
 export interface MsgForwardPrices {
     readonly kind: 'MsgForwardPrices';
-    readonly lump_price: number;
-    readonly bit_price: number;
-    readonly _cell_price: number;
+    readonly lump_price: bigint;
+    readonly bit_price: bigint;
+    readonly _cell_price: bigint;
     readonly ihr_price_factor: number;
     readonly first_frac: number;
     readonly next_frac: number;
@@ -3075,7 +3062,7 @@ block_signatures_pure#_ sig_count:uint32 sig_weight:uint64
 export interface BlockSignaturesPure {
     readonly kind: 'BlockSignaturesPure';
     readonly sig_count: number;
-    readonly sig_weight: number;
+    readonly sig_weight: bigint;
     readonly signatures: Dictionary<number, CryptoSignaturePair>;
 }
 
@@ -3185,7 +3172,7 @@ export interface ValidatorComplaintStatus {
     readonly complaint: ValidatorComplaint;
     readonly voters: Dictionary<number, True>;
     readonly vset_id: bigint;
-    readonly weight_remaining: number;
+    readonly weight_remaining: bigint;
 }
 
 // vm_stk_null#00 = VmStackValue;
@@ -3214,7 +3201,7 @@ export interface VmStackValue_vm_stk_null {
 
 export interface VmStackValue_vm_stk_tinyint {
     readonly kind: 'VmStackValue_vm_stk_tinyint';
-    readonly value: number;
+    readonly value: bigint;
 }
 
 export interface VmStackValue_vm_stk_int {
@@ -3345,10 +3332,10 @@ gas_limits#_ remaining:int64 _:^[ max_limit:int64 cur_limit:int64 credit:int64 ]
 
 export interface VmGasLimits {
     readonly kind: 'VmGasLimits';
-    readonly remaining: number;
-    readonly max_limit: number;
-    readonly cur_limit: number;
-    readonly credit: number;
+    readonly remaining: bigint;
+    readonly max_limit: bigint;
+    readonly cur_limit: bigint;
+    readonly credit: bigint;
 }
 
 // _ libraries:(HashmapE 256 ^Cell) = VmLibraries;
@@ -3422,7 +3409,7 @@ export interface VmCont_vmc_quit_exc {
 
 export interface VmCont_vmc_repeat {
     readonly kind: 'VmCont_vmc_repeat';
-    readonly count: number;
+    readonly count: bigint;
     readonly body: VmCont;
     readonly after: VmCont;
 }
@@ -3632,7 +3619,7 @@ export interface ChanConfig {
     readonly b_key: BitString;
     readonly a_addr: Address;
     readonly b_addr: Address;
-    readonly channel_id: number;
+    readonly channel_id: bigint;
     readonly min_A_extra: bigint;
 }
 
@@ -3676,7 +3663,7 @@ export interface ChanState_chan_state_payout {
 
 export interface ChanPromise {
     readonly kind: 'ChanPromise';
-    readonly channel_id: number;
+    readonly channel_id: bigint;
     readonly promise_A: bigint;
     readonly promise_B: bigint;
 }
@@ -3705,7 +3692,7 @@ export interface ChanMsg_chan_msg_init {
     readonly inc_B: bigint;
     readonly min_A: bigint;
     readonly min_B: bigint;
-    readonly channel_id: number;
+    readonly channel_id: bigint;
 }
 
 export interface ChanMsg_chan_msg_close {
@@ -3745,6 +3732,28 @@ export interface ChanData {
     readonly kind: 'ChanData';
     readonly config: ChanConfig;
     readonly state: ChanState;
+}
+
+export function loadMaybe<X>(slice: Slice, loadX: (slice: Slice) => X): Maybe<X> {
+    if (slice.loadBoolean()) {
+        return loadX(slice)
+
+    }
+    return null
+
+}
+
+export function storeMaybe<X>(maybe: Maybe<X>, storeX: (x: X) => (builder: Builder) => void): (builder: Builder) => void {
+    return ((builder: Builder) => {
+        if ((maybe == null)) {
+            builder.storeBit(false);
+            return undefined
+
+        }
+        builder.storeBit(true);
+        storeX(maybe)(builder);
+    })
+
 }
 
 // unit$_ = Unit;
@@ -3815,47 +3824,6 @@ export function storeBoolTrue(boolTrue: BoolTrue): (builder: Builder) => void {
         builder.storeUint(0b1, 1);
     })
 
-}
-
-// nothing$0 {X:Type} = Maybe X;
-
-// just$1 {X:Type} value:X = Maybe X;
-
-export function loadMaybe<X>(slice: Slice, loadX: (slice: Slice) => X): Maybe<X> {
-    if (((slice.remainingBits >= 1) && (slice.preloadUint(1) == 0b0))) {
-        slice.loadUint(1);
-        return {
-            kind: 'Maybe_nothing',
-        }
-
-    }
-    if (((slice.remainingBits >= 1) && (slice.preloadUint(1) == 0b1))) {
-        slice.loadUint(1);
-        let value: X = loadX(slice);
-        return {
-            kind: 'Maybe_just',
-            value: value,
-        }
-
-    }
-    throw new Error('Expected one of "Maybe_nothing", "Maybe_just" in loading "Maybe", but data does not satisfy any constructor');
-}
-
-export function storeMaybe<X>(maybe: Maybe<X>, storeX: (x: X) => (builder: Builder) => void): (builder: Builder) => void {
-    if ((maybe.kind == 'Maybe_nothing')) {
-        return ((builder: Builder) => {
-            builder.storeUint(0b0, 1);
-        })
-
-    }
-    if ((maybe.kind == 'Maybe_just')) {
-        return ((builder: Builder) => {
-            builder.storeUint(0b1, 1);
-            storeX(maybe.value)(builder);
-        })
-
-    }
-    throw new Error('Expected one of "Maybe_nothing", "Maybe_just" in loading "Maybe", but data does not satisfy any constructor');
 }
 
 // left$0 {X:Type} {Y:Type} value:X = Either X Y;
@@ -4792,7 +4760,7 @@ export function loadCommonMsgInfo(slice: Slice): CommonMsgInfo {
         let value: CurrencyCollection = loadCurrencyCollection(slice);
         let ihr_fee: bigint = slice.loadCoins();
         let fwd_fee: bigint = slice.loadCoins();
-        let created_lt: number = slice.loadUint(64);
+        let created_lt: bigint = slice.loadUintBig(64);
         let created_at: number = slice.loadUint(32);
         return {
             kind: 'CommonMsgInfo_int_msg_info',
@@ -4826,7 +4794,7 @@ export function loadCommonMsgInfo(slice: Slice): CommonMsgInfo {
         slice.loadUint(2);
         let src: Address = slice.loadAddress();
         let dest: ExternalAddress | null = slice.loadMaybeExternalAddress();
-        let created_lt: number = slice.loadUint(64);
+        let created_lt: bigint = slice.loadUintBig(64);
         let created_at: number = slice.loadUint(32);
         return {
             kind: 'CommonMsgInfo_ext_out_msg_info',
@@ -4902,7 +4870,7 @@ export function loadCommonMsgInfoRelaxed(slice: Slice): CommonMsgInfoRelaxed {
         let value: CurrencyCollection = loadCurrencyCollection(slice);
         let ihr_fee: bigint = slice.loadCoins();
         let fwd_fee: bigint = slice.loadCoins();
-        let created_lt: number = slice.loadUint(64);
+        let created_lt: bigint = slice.loadUintBig(64);
         let created_at: number = slice.loadUint(32);
         return {
             kind: 'CommonMsgInfoRelaxed_int_msg_info',
@@ -4923,7 +4891,7 @@ export function loadCommonMsgInfoRelaxed(slice: Slice): CommonMsgInfoRelaxed {
         slice.loadUint(2);
         let src: Address | ExternalAddress | null = slice.loadAddressAny();
         let dest: ExternalAddress | null = slice.loadMaybeExternalAddress();
-        let created_lt: number = slice.loadUint(64);
+        let created_lt: bigint = slice.loadUintBig(64);
         let created_at: number = slice.loadUint(32);
         return {
             kind: 'CommonMsgInfoRelaxed_ext_out_msg_info',
@@ -5338,7 +5306,7 @@ export function loadIntermediateAddress(slice: Slice): IntermediateAddress {
     if (((slice.remainingBits >= 2) && (slice.preloadUint(2) == 0b10))) {
         slice.loadUint(2);
         let workchain_id: number = slice.loadInt(8);
-        let addr_pfx: number = slice.loadUint(64);
+        let addr_pfx: bigint = slice.loadUintBig(64);
         return {
             kind: 'IntermediateAddress_interm_addr_simple',
             workchain_id: workchain_id,
@@ -5349,7 +5317,7 @@ export function loadIntermediateAddress(slice: Slice): IntermediateAddress {
     if (((slice.remainingBits >= 2) && (slice.preloadUint(2) == 0b11))) {
         slice.loadUint(2);
         let workchain_id: number = slice.loadInt(32);
-        let addr_pfx: number = slice.loadUint(64);
+        let addr_pfx: bigint = slice.loadUintBig(64);
         return {
             kind: 'IntermediateAddress_interm_addr_ext',
             workchain_id: workchain_id,
@@ -5556,7 +5524,7 @@ export function loadInMsg(slice: Slice): InMsg {
         slice.loadUint(3);
         let slice1 = slice.loadRef().beginParse(true);
         let in_msg: MsgEnvelope = loadMsgEnvelope(slice1);
-        let transaction_id: number = slice.loadUint(64);
+        let transaction_id: bigint = slice.loadUintBig(64);
         let fwd_fee: bigint = slice.loadCoins();
         return {
             kind: 'InMsg_msg_discard_fin',
@@ -5570,7 +5538,7 @@ export function loadInMsg(slice: Slice): InMsg {
         slice.loadUint(3);
         let slice1 = slice.loadRef().beginParse(true);
         let in_msg: MsgEnvelope = loadMsgEnvelope(slice1);
-        let transaction_id: number = slice.loadUint(64);
+        let transaction_id: bigint = slice.loadUintBig(64);
         let fwd_fee: bigint = slice.loadCoins();
         let slice2 = slice.loadRef().beginParse(true);
         let proof_delivered: Cell = slice2.asCell();
@@ -5863,7 +5831,7 @@ export function loadOutMsg(slice: Slice): OutMsg {
         slice.loadUint(4);
         let slice1 = slice.loadRef().beginParse(true);
         let out_msg: MsgEnvelope = loadMsgEnvelope(slice1);
-        let import_block_lt: number = slice.loadUint(63);
+        let import_block_lt: bigint = slice.loadUintBig(63);
         return {
             kind: 'OutMsg_msg_export_deq',
             out_msg: out_msg,
@@ -5875,8 +5843,8 @@ export function loadOutMsg(slice: Slice): OutMsg {
         slice.loadUint(4);
         let msg_env_hash: BitString = slice.loadBits(256);
         let next_workchain: number = slice.loadInt(32);
-        let next_addr_pfx: number = slice.loadUint(64);
-        let import_block_lt: number = slice.loadUint(64);
+        let next_addr_pfx: bigint = slice.loadUintBig(64);
+        let import_block_lt: bigint = slice.loadUintBig(64);
         return {
             kind: 'OutMsg_msg_export_deq_short',
             msg_env_hash: msg_env_hash,
@@ -6022,7 +5990,7 @@ export function storeOutMsg(outMsg: OutMsg): (builder: Builder) => void {
 // _ enqueued_lt:uint64 out_msg:^MsgEnvelope = EnqueuedMsg;
 
 export function loadEnqueuedMsg(slice: Slice): EnqueuedMsg {
-    let enqueued_lt: number = slice.loadUint(64);
+    let enqueued_lt: bigint = slice.loadUintBig(64);
     let slice1 = slice.loadRef().beginParse(true);
     let out_msg: MsgEnvelope = loadMsgEnvelope(slice1);
     return {
@@ -6089,11 +6057,11 @@ export function storeOutMsgDescr(outMsgDescr: OutMsgDescr): (builder: Builder) =
 // _ (HashmapAugE 352 EnqueuedMsg uint64) = OutMsgQueue;
 
 export function loadOutMsgQueue(slice: Slice): OutMsgQueue {
-    let anon0: Dictionary<bigint, {value: EnqueuedMsg, extra: number}> = Dictionary.load(Dictionary.Keys.BigUint(352), {
+    let anon0: Dictionary<bigint, {value: EnqueuedMsg, extra: bigint}> = Dictionary.load(Dictionary.Keys.BigUint(352), {
         serialize: () => { throw new Error('Not implemented') },
         parse: ((slice: Slice) => {
         return {
-            extra: slice.loadUint(64),
+            extra: slice.loadUintBig(64),
             value: loadEnqueuedMsg(slice),
         }
 
@@ -6109,8 +6077,8 @@ export function loadOutMsgQueue(slice: Slice): OutMsgQueue {
 export function storeOutMsgQueue(outMsgQueue: OutMsgQueue): (builder: Builder) => void {
     return ((builder: Builder) => {
         builder.storeDict(outMsgQueue.anon0, Dictionary.Keys.BigUint(352), {
-            serialize: ((arg: {value: EnqueuedMsg, extra: number}, builder: Builder) => {
-            ((arg: number) => {
+            serialize: ((arg: {value: EnqueuedMsg, extra: bigint}, builder: Builder) => {
+            ((arg: bigint) => {
                 return ((builder: Builder) => {
                     builder.storeUint(arg, 64);
                 })
@@ -6132,7 +6100,7 @@ export function storeOutMsgQueue(outMsgQueue: OutMsgQueue): (builder: Builder) =
 // processed_upto$_ last_msg_lt:uint64 last_msg_hash:bits256 = ProcessedUpto;
 
 export function loadProcessedUpto(slice: Slice): ProcessedUpto {
-    let last_msg_lt: number = slice.loadUint(64);
+    let last_msg_lt: bigint = slice.loadUintBig(64);
     let last_msg_hash: BitString = slice.loadBits(256);
     return {
         kind: 'ProcessedUpto',
@@ -6179,7 +6147,7 @@ export function storeProcessedInfo(processedInfo: ProcessedInfo): (builder: Buil
 // ihr_pending$_ import_lt:uint64 = IhrPendingSince;
 
 export function loadIhrPendingSince(slice: Slice): IhrPendingSince {
-    let import_lt: number = slice.loadUint(64);
+    let import_lt: bigint = slice.loadUintBig(64);
     return {
         kind: 'IhrPendingSince',
         import_lt: import_lt,
@@ -6390,7 +6358,7 @@ account_storage$_ last_trans_lt:uint64
 */
 
 export function loadAccountStorage(slice: Slice): AccountStorage {
-    let last_trans_lt: number = slice.loadUint(64);
+    let last_trans_lt: bigint = slice.loadUintBig(64);
     let balance: CurrencyCollection = loadCurrencyCollection(slice);
     let state: AccountState = loadAccountState(slice);
     return {
@@ -6547,7 +6515,7 @@ export function loadShardAccount(slice: Slice): ShardAccount {
     let slice1 = slice.loadRef().beginParse(true);
     let account: Account = loadAccount(slice1);
     let last_trans_hash: BitString = slice.loadBits(256);
-    let last_trans_lt: number = slice.loadUint(64);
+    let last_trans_lt: bigint = slice.loadUintBig(64);
     return {
         kind: 'ShardAccount',
         account: account,
@@ -6646,9 +6614,9 @@ export function loadTransaction(slice: Slice): Transaction {
     if (((slice.remainingBits >= 4) && (slice.preloadUint(4) == 0b0111))) {
         slice.loadUint(4);
         let account_addr: BitString = slice.loadBits(256);
-        let lt: number = slice.loadUint(64);
+        let lt: bigint = slice.loadUintBig(64);
         let prev_trans_hash: BitString = slice.loadBits(256);
-        let prev_trans_lt: number = slice.loadUint(64);
+        let prev_trans_lt: bigint = slice.loadUintBig(64);
         let now: number = slice.loadUint(32);
         let outmsg_cnt: number = slice.loadUint(15);
         let orig_status: AccountStatus = loadAccountStatus(slice);
@@ -7767,8 +7735,8 @@ export function loadSmartContractInfo(slice: Slice): SmartContractInfo {
         let actions: number = slice.loadUint(16);
         let msgs_sent: number = slice.loadUint(16);
         let unixtime: number = slice.loadUint(32);
-        let block_lt: number = slice.loadUint(64);
-        let trans_lt: number = slice.loadUint(64);
+        let block_lt: bigint = slice.loadUintBig(64);
+        let trans_lt: bigint = slice.loadUintBig(64);
         let rand_seed: BitString = slice.loadBits(256);
         let balance_remaining: CurrencyCollection = loadCurrencyCollection(slice);
         let myself: Address = slice.loadAddress();
@@ -8054,7 +8022,7 @@ export function loadShardIdent(slice: Slice): ShardIdent {
         slice.loadUint(2);
         let shard_pfx_bits: number = slice.loadUint(bitLen(60));
         let workchain_id: number = slice.loadInt(32);
-        let shard_prefix: number = slice.loadUint(64);
+        let shard_prefix: bigint = slice.loadUintBig(64);
         return {
             kind: 'ShardIdent',
             shard_pfx_bits: shard_pfx_bits,
@@ -8083,7 +8051,7 @@ ext_blk_ref$_ end_lt:uint64
 */
 
 export function loadExtBlkRef(slice: Slice): ExtBlkRef {
-    let end_lt: number = slice.loadUint(64);
+    let end_lt: bigint = slice.loadUintBig(64);
     let seq_no: number = slice.loadUint(32);
     let root_hash: BitString = slice.loadBits(256);
     let file_hash: BitString = slice.loadBits(256);
@@ -8181,7 +8149,7 @@ export function loadShardStateUnsplit(slice: Slice): ShardStateUnsplit {
         let seq_no: number = slice.loadUint(32);
         let vert_seq_no: number = slice.loadUint(32);
         let gen_utime: number = slice.loadUint(32);
-        let gen_lt: number = slice.loadUint(64);
+        let gen_lt: bigint = slice.loadUintBig(64);
         let min_ref_mc_seqno: number = slice.loadUint(32);
         let slice1 = slice.loadRef().beginParse(true);
         let out_msg_queue_info: OutMsgQueueInfo = loadOutMsgQueueInfo(slice1);
@@ -8189,8 +8157,8 @@ export function loadShardStateUnsplit(slice: Slice): ShardStateUnsplit {
         let slice2 = slice.loadRef().beginParse(true);
         let accounts: ShardAccounts = loadShardAccounts(slice2);
         let slice3 = slice.loadRef().beginParse(true);
-        let overload_history: number = slice3.loadUint(64);
-        let underload_history: number = slice3.loadUint(64);
+        let overload_history: bigint = slice3.loadUintBig(64);
+        let underload_history: bigint = slice3.loadUintBig(64);
         let total_balance: CurrencyCollection = loadCurrencyCollection(slice3);
         let total_validator_fees: CurrencyCollection = loadCurrencyCollection(slice3);
         let libraries: Dictionary<bigint, LibDescr> = Dictionary.load(Dictionary.Keys.BigUint(256), {
@@ -8394,8 +8362,8 @@ export function loadBlockInfo(slice: Slice): BlockInfo {
         let vert_seq_no: number = slice.loadUint(32);
         let shard: ShardIdent = loadShardIdent(slice);
         let gen_utime: number = slice.loadUint(32);
-        let start_lt: number = slice.loadUint(64);
-        let end_lt: number = slice.loadUint(64);
+        let start_lt: bigint = slice.loadUintBig(64);
+        let end_lt: bigint = slice.loadUintBig(64);
         let gen_validator_list_hash_short: number = slice.loadUint(32);
         let gen_catchain_seqno: number = slice.loadUint(32);
         let min_ref_mc_seqno: number = slice.loadUint(32);
@@ -8954,8 +8922,8 @@ export function loadShardDescr(slice: Slice): ShardDescr {
         slice.loadUint(4);
         let seq_no: number = slice.loadUint(32);
         let reg_mc_seqno: number = slice.loadUint(32);
-        let start_lt: number = slice.loadUint(64);
-        let end_lt: number = slice.loadUint(64);
+        let start_lt: bigint = slice.loadUintBig(64);
+        let end_lt: bigint = slice.loadUintBig(64);
         let root_hash: BitString = slice.loadBits(256);
         let file_hash: BitString = slice.loadBits(256);
         let before_split: boolean = slice.loadBoolean();
@@ -8965,7 +8933,7 @@ export function loadShardDescr(slice: Slice): ShardDescr {
         let nx_cc_updated: boolean = slice.loadBoolean();
         let flags: number = slice.loadUint(3);
         let next_catchain_seqno: number = slice.loadUint(32);
-        let next_validator_shard: number = slice.loadUint(64);
+        let next_validator_shard: bigint = slice.loadUintBig(64);
         let min_ref_mc_seqno: number = slice.loadUint(32);
         let gen_utime: number = slice.loadUint(32);
         let split_merge_at: FutureSplitMerge = loadFutureSplitMerge(slice);
@@ -9002,8 +8970,8 @@ export function loadShardDescr(slice: Slice): ShardDescr {
         slice.loadUint(4);
         let seq_no: number = slice.loadUint(32);
         let reg_mc_seqno: number = slice.loadUint(32);
-        let start_lt: number = slice.loadUint(64);
-        let end_lt: number = slice.loadUint(64);
+        let start_lt: bigint = slice.loadUintBig(64);
+        let end_lt: bigint = slice.loadUintBig(64);
         let root_hash: BitString = slice.loadBits(256);
         let file_hash: BitString = slice.loadBits(256);
         let before_split: boolean = slice.loadBoolean();
@@ -9013,7 +8981,7 @@ export function loadShardDescr(slice: Slice): ShardDescr {
         let nx_cc_updated: boolean = slice.loadBoolean();
         let flags: number = slice.loadUint(3);
         let next_catchain_seqno: number = slice.loadUint(32);
-        let next_validator_shard: number = slice.loadUint(64);
+        let next_validator_shard: bigint = slice.loadUintBig(64);
         let min_ref_mc_seqno: number = slice.loadUint(32);
         let gen_utime: number = slice.loadUint(32);
         let split_merge_at: FutureSplitMerge = loadFutureSplitMerge(slice);
@@ -9375,7 +9343,7 @@ export function storeValidatorBaseInfo(validatorBaseInfo: ValidatorBaseInfo): (b
 
 export function loadKeyMaxLt(slice: Slice): KeyMaxLt {
     let key: boolean = slice.loadBoolean();
-    let max_end_lt: number = slice.loadUint(64);
+    let max_end_lt: bigint = slice.loadUintBig(64);
     return {
         kind: 'KeyMaxLt',
         key: key,
@@ -9460,9 +9428,9 @@ export function storeOldMcBlocksInfo(oldMcBlocksInfo: OldMcBlocksInfo): (builder
 
 export function loadCounters(slice: Slice): Counters {
     let last_updated: number = slice.loadUint(32);
-    let total: number = slice.loadUint(64);
-    let cnt2048: number = slice.loadUint(64);
-    let cnt65536: number = slice.loadUint(64);
+    let total: bigint = slice.loadUintBig(64);
+    let cnt2048: bigint = slice.loadUintBig(64);
+    let cnt65536: bigint = slice.loadUintBig(64);
     return {
         kind: 'Counters',
         last_updated: last_updated,
@@ -9943,7 +9911,7 @@ export function loadValidatorDescr(slice: Slice): ValidatorDescr {
     if (((slice.remainingBits >= 8) && (slice.preloadUint(8) == 0x53))) {
         slice.loadUint(8);
         let public_key: SigPubKey = loadSigPubKey(slice);
-        let weight: number = slice.loadUint(64);
+        let weight: bigint = slice.loadUintBig(64);
         return {
             kind: 'ValidatorDescr_validator',
             public_key: public_key,
@@ -9954,7 +9922,7 @@ export function loadValidatorDescr(slice: Slice): ValidatorDescr {
     if (((slice.remainingBits >= 8) && (slice.preloadUint(8) == 0x73))) {
         slice.loadUint(8);
         let public_key: SigPubKey = loadSigPubKey(slice);
-        let weight: number = slice.loadUint(64);
+        let weight: bigint = slice.loadUintBig(64);
         let adnl_addr: BitString = slice.loadBits(256);
         return {
             kind: 'ValidatorDescr_validator_addr',
@@ -10030,7 +9998,7 @@ export function loadValidatorSet(slice: Slice): ValidatorSet {
         let utime_until: number = slice.loadUint(32);
         let total: number = slice.loadUint(16);
         let main: number = slice.loadUint(16);
-        let total_weight: number = slice.loadUint(64);
+        let total_weight: bigint = slice.loadUintBig(64);
         let list: Dictionary<number, ValidatorDescr> = Dictionary.load(Dictionary.Keys.Uint(16), {
             serialize: () => { throw new Error('Not implemented') },
             parse: loadValidatorDescr,
@@ -10965,7 +10933,7 @@ export function loadGlobalVersion(slice: Slice): GlobalVersion {
     if (((slice.remainingBits >= 8) && (slice.preloadUint(8) == 0xc4))) {
         slice.loadUint(8);
         let version: number = slice.loadUint(32);
-        let capabilities: number = slice.loadUint(64);
+        let capabilities: bigint = slice.loadUintBig(64);
         return {
             kind: 'GlobalVersion',
             version: version,
@@ -11130,7 +11098,7 @@ export function loadConfigProposalStatus(slice: Slice): ConfigProposalStatus {
             serialize: () => { throw new Error('Not implemented') },
             parse: loadTrue,
         }, slice);
-        let remaining_weight: number = slice.loadInt(64);
+        let remaining_weight: bigint = slice.loadIntBig(64);
         let validator_set_id: bigint = slice.loadUintBig(256);
         let rounds_remaining: number = slice.loadUint(8);
         let wins: number = slice.loadUint(8);
@@ -11189,7 +11157,7 @@ export function loadWorkchainFormat(slice: Slice, arg0: number): WorkchainFormat
     if (((slice.remainingBits >= 4) && ((slice.preloadUint(4) == 0x1) && (arg0 == 1)))) {
         slice.loadUint(4);
         let vm_version: number = slice.loadInt(32);
-        let vm_mode: number = slice.loadUint(64);
+        let vm_mode: bigint = slice.loadUintBig(64);
         return {
             kind: 'WorkchainFormat_wfmt_basic',
             vm_version: vm_version,
@@ -11523,10 +11491,10 @@ export function loadStoragePrices(slice: Slice): StoragePrices {
     if (((slice.remainingBits >= 8) && (slice.preloadUint(8) == 0xcc))) {
         slice.loadUint(8);
         let utime_since: number = slice.loadUint(32);
-        let bit_price_ps: number = slice.loadUint(64);
-        let _cell_price_ps: number = slice.loadUint(64);
-        let mc_bit_price_ps: number = slice.loadUint(64);
-        let mc_cell_price_ps: number = slice.loadUint(64);
+        let bit_price_ps: bigint = slice.loadUintBig(64);
+        let _cell_price_ps: bigint = slice.loadUintBig(64);
+        let mc_bit_price_ps: bigint = slice.loadUintBig(64);
+        let mc_cell_price_ps: bigint = slice.loadUintBig(64);
         return {
             kind: 'StoragePrices',
             utime_since: utime_since,
@@ -11572,12 +11540,12 @@ gas_flat_pfx#d1 flat_gas_limit:uint64 flat_gas_price:uint64 other:GasLimitsPrice
 export function loadGasLimitsPrices(slice: Slice): GasLimitsPrices {
     if (((slice.remainingBits >= 8) && (slice.preloadUint(8) == 0xdd))) {
         slice.loadUint(8);
-        let gas_price: number = slice.loadUint(64);
-        let gas_limit: number = slice.loadUint(64);
-        let gas_credit: number = slice.loadUint(64);
-        let block_gas_limit: number = slice.loadUint(64);
-        let freeze_due_limit: number = slice.loadUint(64);
-        let delete_due_limit: number = slice.loadUint(64);
+        let gas_price: bigint = slice.loadUintBig(64);
+        let gas_limit: bigint = slice.loadUintBig(64);
+        let gas_credit: bigint = slice.loadUintBig(64);
+        let block_gas_limit: bigint = slice.loadUintBig(64);
+        let freeze_due_limit: bigint = slice.loadUintBig(64);
+        let delete_due_limit: bigint = slice.loadUintBig(64);
         return {
             kind: 'GasLimitsPrices_gas_prices',
             gas_price: gas_price,
@@ -11591,13 +11559,13 @@ export function loadGasLimitsPrices(slice: Slice): GasLimitsPrices {
     }
     if (((slice.remainingBits >= 8) && (slice.preloadUint(8) == 0xde))) {
         slice.loadUint(8);
-        let gas_price: number = slice.loadUint(64);
-        let gas_limit: number = slice.loadUint(64);
-        let special_gas_limit: number = slice.loadUint(64);
-        let gas_credit: number = slice.loadUint(64);
-        let block_gas_limit: number = slice.loadUint(64);
-        let freeze_due_limit: number = slice.loadUint(64);
-        let delete_due_limit: number = slice.loadUint(64);
+        let gas_price: bigint = slice.loadUintBig(64);
+        let gas_limit: bigint = slice.loadUintBig(64);
+        let special_gas_limit: bigint = slice.loadUintBig(64);
+        let gas_credit: bigint = slice.loadUintBig(64);
+        let block_gas_limit: bigint = slice.loadUintBig(64);
+        let freeze_due_limit: bigint = slice.loadUintBig(64);
+        let delete_due_limit: bigint = slice.loadUintBig(64);
         return {
             kind: 'GasLimitsPrices_gas_prices_ext',
             gas_price: gas_price,
@@ -11612,8 +11580,8 @@ export function loadGasLimitsPrices(slice: Slice): GasLimitsPrices {
     }
     if (((slice.remainingBits >= 8) && (slice.preloadUint(8) == 0xd1))) {
         slice.loadUint(8);
-        let flat_gas_limit: number = slice.loadUint(64);
-        let flat_gas_price: number = slice.loadUint(64);
+        let flat_gas_limit: bigint = slice.loadUintBig(64);
+        let flat_gas_price: bigint = slice.loadUintBig(64);
         let other: GasLimitsPrices = loadGasLimitsPrices(slice);
         return {
             kind: 'GasLimitsPrices_gas_flat_pfx',
@@ -11748,9 +11716,9 @@ msg_forward_prices#ea lump_price:uint64 bit_price:uint64 cell_price:uint64
 export function loadMsgForwardPrices(slice: Slice): MsgForwardPrices {
     if (((slice.remainingBits >= 8) && (slice.preloadUint(8) == 0xea))) {
         slice.loadUint(8);
-        let lump_price: number = slice.loadUint(64);
-        let bit_price: number = slice.loadUint(64);
-        let _cell_price: number = slice.loadUint(64);
+        let lump_price: bigint = slice.loadUintBig(64);
+        let bit_price: bigint = slice.loadUintBig(64);
+        let _cell_price: bigint = slice.loadUintBig(64);
         let ihr_price_factor: number = slice.loadUint(32);
         let first_frac: number = slice.loadUint(16);
         let next_frac: number = slice.loadUint(16);
@@ -12561,7 +12529,7 @@ block_signatures_pure#_ sig_count:uint32 sig_weight:uint64
 
 export function loadBlockSignaturesPure(slice: Slice): BlockSignaturesPure {
     let sig_count: number = slice.loadUint(32);
-    let sig_weight: number = slice.loadUint(64);
+    let sig_weight: bigint = slice.loadUintBig(64);
     let signatures: Dictionary<number, CryptoSignaturePair> = Dictionary.load(Dictionary.Keys.Uint(16), {
         serialize: () => { throw new Error('Not implemented') },
         parse: loadCryptoSignaturePair,
@@ -12973,7 +12941,7 @@ export function loadValidatorComplaintStatus(slice: Slice): ValidatorComplaintSt
             parse: loadTrue,
         }, slice);
         let vset_id: bigint = slice.loadUintBig(256);
-        let weight_remaining: number = slice.loadInt(64);
+        let weight_remaining: bigint = slice.loadIntBig(64);
         return {
             kind: 'ValidatorComplaintStatus',
             complaint: complaint,
@@ -13032,7 +13000,7 @@ export function loadVmStackValue(slice: Slice): VmStackValue {
     }
     if (((slice.remainingBits >= 8) && (slice.preloadUint(8) == 0x01))) {
         slice.loadUint(8);
-        let value: number = slice.loadInt(64);
+        let value: bigint = slice.loadIntBig(64);
         return {
             kind: 'VmStackValue_vm_stk_tinyint',
             value: value,
@@ -13426,11 +13394,11 @@ gas_limits#_ remaining:int64 _:^[ max_limit:int64 cur_limit:int64 credit:int64 ]
 */
 
 export function loadVmGasLimits(slice: Slice): VmGasLimits {
-    let remaining: number = slice.loadInt(64);
+    let remaining: bigint = slice.loadIntBig(64);
     let slice1 = slice.loadRef().beginParse(true);
-    let max_limit: number = slice1.loadInt(64);
-    let cur_limit: number = slice1.loadInt(64);
-    let credit: number = slice1.loadInt(64);
+    let max_limit: bigint = slice1.loadIntBig(64);
+    let cur_limit: bigint = slice1.loadIntBig(64);
+    let credit: bigint = slice1.loadIntBig(64);
     return {
         kind: 'VmGasLimits',
         remaining: remaining,
@@ -13605,7 +13573,7 @@ export function loadVmCont(slice: Slice): VmCont {
     }
     if (((slice.remainingBits >= 5) && (slice.preloadUint(5) == 0b10100))) {
         slice.loadUint(5);
-        let count: number = slice.loadUint(63);
+        let count: bigint = slice.loadUintBig(63);
         let slice1 = slice.loadRef().beginParse(true);
         let body: VmCont = loadVmCont(slice1);
         let slice2 = slice.loadRef().beginParse(true);
@@ -14266,7 +14234,7 @@ export function loadChanConfig(slice: Slice): ChanConfig {
     let a_addr: Address = slice1.loadAddress();
     let slice2 = slice.loadRef().beginParse(true);
     let b_addr: Address = slice2.loadAddress();
-    let channel_id: number = slice.loadUint(64);
+    let channel_id: bigint = slice.loadUintBig(64);
     let min_A_extra: bigint = slice.loadCoins();
     return {
         kind: 'ChanConfig',
@@ -14404,7 +14372,7 @@ export function storeChanState(chanState: ChanState): (builder: Builder) => void
 // chan_promise$_ channel_id:uint64 promise_A:Grams promise_B:Grams = ChanPromise;
 
 export function loadChanPromise(slice: Slice): ChanPromise {
-    let channel_id: number = slice.loadUint(64);
+    let channel_id: bigint = slice.loadUintBig(64);
     let promise_A: bigint = slice.loadCoins();
     let promise_B: bigint = slice.loadCoins();
     return {
@@ -14473,7 +14441,7 @@ export function loadChanMsg(slice: Slice): ChanMsg {
         let inc_B: bigint = slice.loadCoins();
         let min_A: bigint = slice.loadCoins();
         let min_B: bigint = slice.loadCoins();
-        let channel_id: number = slice.loadUint(64);
+        let channel_id: bigint = slice.loadUintBig(64);
         return {
             kind: 'ChanMsg_chan_msg_init',
             inc_A: inc_A,

@@ -67,3 +67,5 @@ typings/
 .idea
 dist/
 build/
+
+.DS_Store
